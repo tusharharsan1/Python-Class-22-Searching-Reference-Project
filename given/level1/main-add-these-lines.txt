@@ -1,0 +1,8 @@
+# In app/main.py, change the import line of the routers to:
+from app.routers import products, search
+
+# and add this line BELOW the line app.include_router(products.router, prefix="/api/v1"):
+app.include_router(search.router, prefix="/api/v1")
+
+# Later in the class the GET door is added, and GET /api/v1/products/search answers 422 ("uuid_parsing", "input": "search"),
+# because the products router has GET /products/{product_id} and it was included first. The fix is to move the search line ABOVE the products line.

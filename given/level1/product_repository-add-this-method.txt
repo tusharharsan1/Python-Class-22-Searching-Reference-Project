@@ -1,0 +1,12 @@
+    async def search_text(self, word: str | None, max_price: Decimal | None,
+                          page: int, size: int) -> tuple[list[Product], int]:
+        conditions = [Product.state == State.ACTIVE]
+        if word:
+            conditions.append(or_(Product.title.like(word), Product.description.like(word)))
+        if max_price is not None:
+            conditions.append(Product.price <= max_price)
+        stmt = (select(Product).options(selectinload(Product.category)).where(*conditions)
+                .limit(size).offset(page * size))
+        products = list(await self.session.scalars(stmt))
+        total = await self.session.scalar(select(func.count()).select_from(Product).where(*conditions))
+        return products, total
